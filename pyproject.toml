@@ -1,0 +1,9 @@
+[project]
+name = "advent-of-code-solutions"
+version = "0.1.0"
+description = "My solutions for the Advent of Code puzzles."
+authors = [
+    { name = "Alexander Christian", email = "alexanderechristian@gmail.com" }
+]
+requires-python = ">=3.15"
+dependencies = []

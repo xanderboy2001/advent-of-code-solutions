@@ -1,3 +1,6 @@
+# Advent of Code private input
+**/input.txt
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
