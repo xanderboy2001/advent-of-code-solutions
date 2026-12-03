@@ -181,13 +181,17 @@ def read_example_blocks(
     return to_blocks(read_example(path, part))
 
 
-def test_example_blocks(
-    part_num: int, expected_values: list[int], part_func: Callable[[str], int]
+def test_example_blocks[T](
+    part_num: int,
+    expected_values: list[int],
+    part_func: Callable[[T], int],
+    parser: Callable[[str], T] | None = None,
 ) -> None:
     for index, (example, expected) in enumerate(
         zip(read_example_blocks(part=part_num), expected_values, strict=True), start=1
     ):
-        actual = part_func(example)
+        parsed_example: T = parser(example) if parser is not None else example  # ty: ignore[invalid-assignment]
+        actual = part_func(parsed_example)
         assert actual == expected, (
             f"Example {part_num}-{index} ({example!r}): expected {expected}, got {actual}"
         )
