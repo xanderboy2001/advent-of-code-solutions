@@ -1,0 +1,35 @@
+from shared.helpers import read_example_blocks, read_input
+
+WAYPOINT_PATTERN = ("r", "o", "y", "g", "b", "v")
+
+EXPECTED_PART1: list[int] = [16, 11, 30, 35]
+
+
+def part1(text: str) -> int:
+    total_distance: int = 0
+    prev_char = WAYPOINT_PATTERN[0]
+    for char in text:
+        prev_char_idx: int = WAYPOINT_PATTERN.index(prev_char)
+        current_char_idx: int = WAYPOINT_PATTERN.index(char)
+        step_distance: int = (current_char_idx - prev_char_idx) % len(WAYPOINT_PATTERN)
+        if step_distance == 0:
+            step_distance = 6
+        total_distance += step_distance
+        prev_char = char
+
+    return total_distance
+
+
+def test_part1() -> None:
+    for index, (example, expected) in enumerate(
+        zip(read_example_blocks(), EXPECTED_PART1, strict=True), start=1
+    ):
+        actual = part1(example)
+        assert actual == expected, (
+            f"Example {index} ({example!r}): expected {expected}, got {actual}"
+        )
+
+
+if __name__ == "__main__":
+    test_part1()
+    print(part1(read_input().strip()))
