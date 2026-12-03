@@ -14,7 +14,6 @@ EXAMPLE_PART_FILE_TEMPLATE: Final[str] = "examples_part{part}.txt"
 def print_heading(title: str) -> None:
     print("=" * 80)
     print(title)
-    print("=" * 80)
 
 
 def _resolve_example_path(path: Path, part: int | None) -> Path:
