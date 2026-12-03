@@ -18,12 +18,12 @@ def has_tree(grid: list[list[str]], x: int, y: int) -> bool:
 
 
 def collect_trees(grid: list[list[str]]) -> set[tuple[int, int]]:
-    trees = set()
-    for y, row in enumerate(grid):
-        for x, _ in enumerate(row):
-            if has_tree(grid, x, y):
-                trees.add((x, y))
-    return trees
+    return {
+        (x, y)
+        for y, row in enumerate(grid)
+        for x, char in enumerate(row)
+        if char == "#"
+    }
 
 
 def part1(grid: list[list[str]]) -> int:
@@ -43,23 +43,27 @@ def part1(grid: list[list[str]]) -> int:
 
 
 def part2(grid: list[list[str]]) -> int:
-    squares = 0
     trees = collect_trees(grid)
-    for (x1, y1), (x2, y2) in itertools.permutations(trees, r=2):
-        dx = x2 - x1
-        dy = y2 - y1
+    ordered_trees = sorted(trees)
+    count = len(ordered_trees)
+    squares = 0
 
-        pointA = (x1, y1)
-        pointB = (x2, y2)
+    for i in range(count - 1):
+        pointA = ordered_trees[i]
+        x1, y1 = pointA
 
-        if pointA >= pointB:
-            continue
+        for j in range(i + 1, count):
+            x2, y2 = ordered_trees[j]
+            dx = x2 - x1
+            dy = y2 - y1
 
-        pointC = ((x2 - dy), (y2 + dx))
-        pointD = ((x1 - dy), (y1 + dx))
+            pointC = (x2 - dy, y2 + dx)
+            if pointC <= pointA or pointC not in trees:
+                continue
 
-        if pointA < pointC and pointA < pointD and pointC in trees and pointD in trees:
-            squares += 1
+            pointD = (x1 - dy, y1 + dx)
+            if pointA < pointD and pointD in trees:
+                squares += 1
 
     return squares
 
