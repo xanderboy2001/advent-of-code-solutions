@@ -11,6 +11,12 @@ EXAMPLE_FILE: Final[Path] = Path("./examples.txt")
 EXAMPLE_PART_FILE_TEMPLATE: Final[str] = "examples_part{part}.txt"
 
 
+def print_heading(title: str) -> None:
+    print("=" * 80)
+    print(title)
+    print("=" * 80)
+
+
 def _resolve_example_path(path: Path, part: int | None) -> Path:
     if part is None:
         return path
@@ -186,3 +192,4 @@ def test_example_blocks(
         assert actual == expected, (
             f"Example {part_num}-{index} ({example!r}): expected {expected}, got {actual}"
         )
+    print(f"Tests for part {part_num} passed")

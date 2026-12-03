@@ -35,5 +35,7 @@ def test_part1() -> None:
 
 
 if __name__ == "__main__":
+    print_heading("Testing Part 1")
     test_example_blocks(part_num=1, expected_values=EXPECTED_PART1, part_func=part1)
+    print_heading("Part 1 Solution")
     print(part1(read_input().strip()))
