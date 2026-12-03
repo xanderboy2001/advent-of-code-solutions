@@ -7,6 +7,20 @@ from typing import Final
 INPUT_FILE: Final[Path] = Path("./input.txt")
 EXAMPLE_FILE: Final[Path] = Path("./examples.txt")
 
+EXAMPLE_PART_FILE_TEMPLATE: Final[str] = "examples_part{part}.txt"
+
+
+def _resolve_example_path(path: Path, part: int | None) -> Path:
+    if part is None:
+        return path
+    if part < 1:
+        raise ValueError(f"Part number must be a positive integer, got {part!r}.")
+    return path.with_name(
+        EXAMPLE_PART_FILE_TEMPLATE.format(part=part)
+        if path == EXAMPLE_FILE
+        else f"{path.stem}_part{part}{path.suffix}"
+    )
+
 
 def _read(path: Path) -> str:
     """Read a UTF-8 text file.
@@ -37,16 +51,18 @@ def read_input(path: Path = INPUT_FILE) -> str:
     return _read(path)
 
 
-def read_example(path: Path = EXAMPLE_FILE) -> str:
+def read_example(path: Path = EXAMPLE_FILE, part: int | None = None) -> str:
     """Read the example data.
 
     Args:
         path: Path to the example file. Defaults to ``./examples.txt``.
+        part: Optional puzzle part number (e.g., ``1`` or ``2``) to read
+            ``examples_part<part>.txt``.
 
     Returns:
         The raw example text.
     """
-    return _read(path)
+    return _read(_resolve_example_path(path, part))
 
 
 def from_string(data: str) -> str:
@@ -127,25 +143,33 @@ def read_input_as_list(path: Path = INPUT_FILE) -> list[str]:
     return to_lines(read_input(path))
 
 
-def read_example_as_list(path: Path = EXAMPLE_FILE) -> list[str]:
+def read_example_as_list(
+    path: Path = EXAMPLE_FILE, part: int | None = None
+) -> list[str]:
     """Read the example data as a list of lines.
 
     Args:
         path: Path to the example file. Defaults to ``./examples.txt``.
+        part: Optional puzzle part number (e.g., ``1`` or ``2``) to read
+            ``examples_part<part>.txt``.
 
     Returns:
         The example data split into lines.
     """
-    return to_lines(read_example(path))
+    return to_lines(read_example(path, part))
 
 
-def read_example_blocks(path: Path = EXAMPLE_FILE) -> list[str]:
+def read_example_blocks(
+    path: Path = EXAMPLE_FILE, part: int | None = None
+) -> list[str]:
     """Read the example data as a list of blank-line-separated blocks.
 
     Args:
         path: Path to the example file. Defaults to ``./examples.txt``.
+        part: Optional puzzle part number (e.g., ``1`` or ``2``) to read
+            ``examples_part<part>.txt``.
 
     Returns:
         One string per example block.
     """
-    return to_blocks(read_example(path))
+    return to_blocks(read_example(path, part))

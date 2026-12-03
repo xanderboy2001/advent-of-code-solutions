@@ -22,7 +22,7 @@ def part1(text: str) -> int:
 
 def test_part1() -> None:
     for index, (example, expected) in enumerate(
-        zip(read_example_blocks(), EXPECTED_PART1, strict=True), start=1
+        zip(read_example_blocks(part=1), EXPECTED_PART1, strict=True), start=1
     ):
         actual = part1(example)
         assert actual == expected, (
