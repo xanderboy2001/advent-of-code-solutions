@@ -1,8 +1,4 @@
-from pathlib import Path
-
-
-def read_input_as_list() -> list[str]:
-    return Path("./input.txt").read_text(encoding="utf8").splitlines()
+from shared.helpers import read_input_as_list
 
 
 def get_product(int_list: list[int]) -> int:
