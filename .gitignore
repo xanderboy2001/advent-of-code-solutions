@@ -4,6 +4,10 @@
 # Advent of Code private input
 **/input.txt
 
+# macOS files
+.DS_STORE
+._*
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
