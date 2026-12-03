@@ -1,5 +1,6 @@
 """Shared helpers for loading and parsing Advent of Code puzzle data."""
 
+from collections.abc import Callable
 from pathlib import Path
 from textwrap import dedent
 from typing import Final
@@ -173,3 +174,15 @@ def read_example_blocks(
         One string per example block.
     """
     return to_blocks(read_example(path, part))
+
+
+def test_example_blocks(
+    part_num: int, expected_values: list[int], part_func: Callable[[str], int]
+) -> None:
+    for index, (example, expected) in enumerate(
+        zip(read_example_blocks(part=part_num), expected_values, strict=True), start=1
+    ):
+        actual = part_func(example)
+        assert actual == expected, (
+            f"Example {part_num}-{index} ({example!r}): expected {expected}, got {actual}"
+        )

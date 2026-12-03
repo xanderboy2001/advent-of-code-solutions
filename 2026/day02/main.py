@@ -1,4 +1,6 @@
-from shared.helpers import read_example_blocks, read_input
+from collections import Counter
+
+from shared.helpers import read_example_blocks, read_input, test_example_blocks
 
 WAYPOINT_PATTERN = ("r", "o", "y", "g", "b", "v")
 
@@ -33,5 +35,5 @@ def test_part1() -> None:
 
 
 if __name__ == "__main__":
-    test_part1()
+    test_example_blocks(part_num=1, expected_values=EXPECTED_PART1, part_func=part1)
     print(part1(read_input().strip()))
