@@ -5,16 +5,18 @@ WAYPOINT_PATTERN = ("r", "o", "y", "g", "b", "v")
 EXPECTED_PART1: list[int] = [16, 11, 30, 35]
 
 
+def _step_distance(current_color: str, candidate: str) -> int:
+    current_idx: int = WAYPOINT_PATTERN.index(current_color)
+    next_idx: int = WAYPOINT_PATTERN.index(candidate)
+    distance: int = (next_idx - current_idx) % len(WAYPOINT_PATTERN)
+    return distance if distance != 0 else 6
+
+
 def part1(text: str) -> int:
     total_distance: int = 0
     prev_char = WAYPOINT_PATTERN[0]
     for char in text:
-        prev_char_idx: int = WAYPOINT_PATTERN.index(prev_char)
-        current_char_idx: int = WAYPOINT_PATTERN.index(char)
-        step_distance: int = (current_char_idx - prev_char_idx) % len(WAYPOINT_PATTERN)
-        if step_distance == 0:
-            step_distance = 6
-        total_distance += step_distance
+        total_distance += _step_distance(prev_char, char)
         prev_char = char
 
     return total_distance
