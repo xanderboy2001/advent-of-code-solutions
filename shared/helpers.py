@@ -5,6 +5,14 @@ from pathlib import Path
 from textwrap import dedent
 from typing import Final
 
+from rich import box
+from rich.console import Console
+from rich.markup import escape
+from rich.panel import Panel
+from rich.table import Table
+
+console = Console()
+
 INPUT_FILE: Final[Path] = Path("./input.txt")
 EXAMPLE_FILE: Final[Path] = Path("./examples.txt")
 
@@ -12,8 +20,20 @@ EXAMPLE_PART_FILE_TEMPLATE: Final[str] = "examples_part{part}.txt"
 
 
 def print_heading(title: str) -> None:
-    print("=" * 80)
-    print(title)
+    """Print a full-width horizontal rule with a centered title."""
+    console.rule(f"[bold cyan]{escape(title)}")
+
+
+def print_answer(part_num: int, answer: object) -> None:
+    """Print a puzzle answer in a small highlighted panel."""
+    console.print(
+        Panel(
+            f"[bold green]{escape(str(answer))}",
+            title=f"Part {part_num}",
+            expand=False,
+            border_style="green",
+        )
+    )
 
 
 def _resolve_example_path(path: Path, part: int | None) -> Path:
@@ -181,18 +201,54 @@ def read_example_blocks(
     return to_blocks(read_example(path, part))
 
 
+def _preview(example: str, width: int = 40) -> str:
+    """Return a one-line, markup-safe preview of an example block."""
+    first_line, *rest = example.splitlines() or [""]
+    if len(first_line) > width:
+        first_line = first_line[: width - 1] + ""
+    text = escape(first_line)
+    if rest:
+        text += f" [dim](+{len(rest)} more lines)[/dim]"
+    return text
+
+
 def test_example_blocks[T](
     part_num: int,
     expected_values: list[int],
     part_func: Callable[[T], int],
     parser: Callable[[str], T] | None = None,
 ) -> None:
+    """Run part_func on every example block and show results in a table.
+
+    Raises:
+        AssertionError: If any example's result does not match its expected value.
+    """
+    table = Table(title=f"Part {part_num} examples", box=box.ROUNDED)
+    table.add_column("#", justify="right", style="dim")
+    table.add_column("Example")
+    table.add_column("Expected", justify="right")
+    table.add_column("Actual", justify="right")
+    table.add_column("Result", justify="center")
+
+    failures = 0
     for index, (example, expected) in enumerate(
         zip(read_example_blocks(part=part_num), expected_values, strict=True), start=1
     ):
         parsed_example: T = parser(example) if parser is not None else example  # ty: ignore[invalid-assignment]
         actual = part_func(parsed_example)
-        assert actual == expected, (
-            f"Example {part_num}-{index} ({example!r}): expected {expected}, got {actual}"
+        passed = actual == expected
+        failures += not passed
+        table.add_row(
+            str(index),
+            _preview(example),
+            escape(repr(expected)),
+            escape(repr(actual)),
+            "[green] pass" if passed else "[bold red] fail",
         )
-    print(f"Tests for part {part_num} passed")
+
+    console.print(table)
+    if failures:
+        raise AssertionError(
+            f"{failures} of {len(expected_values)} part {part_num} examples failed"
+        )
+    console.print(f"[bold green]All {len(expected_values)} examples passed")
