@@ -41,13 +41,7 @@ def part2(string: str):
 
 if __name__ == "__main__":
     print_heading("Day 4")
-
-    print_heading("Tests for Part 1")
     test_example_blocks(part_num=1, expected_values=EXPECTED_PART1, part_func=part1)
-    print_heading("Part 1 Solution")
     print_answer(1, part1(read_input().strip()))
-
-    print_heading("Tests for Part 2")
     test_example_blocks(part_num=2, expected_values=EXPECTED_PART2, part_func=part2)
-    print_heading("Part 2 Solution")
     print_answer(2, part2(read_input().strip()))
