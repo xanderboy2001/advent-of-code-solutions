@@ -212,10 +212,10 @@ def _preview(example: str, width: int = 40) -> str:
     return text
 
 
-def test_example_blocks[T](
+def test_example_blocks[T, R](
     part_num: int,
-    expected_values: list[int],
-    part_func: Callable[[T], int],
+    expected_values: list[R],
+    part_func: Callable[[T], R],
     parser: Callable[[str], T] | None = None,
 ) -> None:
     """Run part_func on every example block and show results in a table.
