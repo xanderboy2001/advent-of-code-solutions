@@ -1,5 +1,6 @@
 """Shared helpers for loading and parsing Advent of Code puzzle data."""
 
+import os
 from collections.abc import Callable
 from pathlib import Path
 from textwrap import dedent
@@ -17,6 +18,26 @@ INPUT_FILE: Final[Path] = Path("./input.txt")
 EXAMPLE_FILE: Final[Path] = Path("./examples.txt")
 
 EXAMPLE_PART_FILE_TEMPLATE: Final[str] = "examples_part{part}.txt"
+
+
+def log(message: str, depth: int | None = 0) -> None:
+    if "TRACE" not in os.environ:
+        return
+    indent = "  " * depth if depth else ""
+    text = escape(message)
+    if message.startswith("!!"):
+        style = "bold red"
+    elif message.startswith("Looking for"):
+        style = "cyan"
+    elif message.startswith("Rule:"):
+        style = "dim"
+    elif message.startswith("("):
+        style = "yellow"
+    else:
+        style = "green"
+    console.print(f"{indent}[{style}]{text}[/{style}]", highlight=False)
+    if "STEP" in os.environ:
+        console.input(f"{indent}[dim]{escape('[Enter to continue]')}[/dim]")
 
 
 def print_heading(title: str) -> None:
