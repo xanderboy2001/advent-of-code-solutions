@@ -1,0 +1,111 @@
+"""Console output helpers for Advent of Code solutions.
+
+Everything prints through one shared rich ``Console`` so styling stays
+consistent across solutions. Tracing is opt-in through environment
+variables, so ``trace`` calls can stay in a solution without cluttering
+normal runs.
+
+Environment variables:
+    TRACE: When truthy, ``trace`` prints its messages.
+    STEP: When truthy (and ``TRACE`` is enabled), pause after every
+        trace message until a key is pressed.
+
+A variable is truthy when it is set to anything other than an empty
+string, ``0``, ``false``, ``no``, or ``off`` (case-insensitive).
+
+Example:
+    Run a solution with step-by-step tracing::
+
+        TRACE=1 STEP=1 uv run python day07.py
+"""
+
+import os
+from typing import Final
+
+import questionary
+from rich.console import Console
+from rich.markup import escape
+from rich.panel import Panel
+from rich.text import Text
+
+console: Final[Console] = Console()
+
+TRACE_INDENT: Final[str] = "  "
+DEFAULT_TRACE_STYLE: Final[str] = "green"
+
+_FALSY_VALUES: Final[frozenset[str]] = frozenset(
+    {"", "0", "false", "no", "off"}
+)
+
+
+def env_flag(name: str) -> bool:
+    """Return whether an environment variable is set to a truthy value.
+
+    Args:
+        name: Name of the environment variable.
+
+    Returns:
+        ``True`` if the variable is set and not a recognized falsy
+        value.
+    """
+    return os.environ.get(name, "").strip().lower() not in _FALSY_VALUES
+
+
+def trace(
+    message: str, depth: int = 0, *, style: str = DEFAULT_TRACE_STYLE
+) -> None:
+    """Print a debug message when the ``TRACE`` environment variable is
+    set.
+
+    The message is printed literally, so square brackets in it are never
+    treated as rich markup. When ``STEP`` is also set, execution pauses
+    after the message until a key is pressed.
+
+    Args:
+        message: Text to print.
+        depth: Indentation level, useful for showing recursion depth.
+        style: A rich style string, such as ``"bold red"`` or ``"dim"``.
+
+    Raises:
+        ValueError: If ``depth`` is negative.
+        KeyboardInterrupt: If Ctrl+C is pressed while paused.
+    """
+    if not env_flag("TRACE"):
+        return
+    if depth < 0:
+        msg = f"Trace depth must not be negative, got {depth!r}."
+        raise ValueError(msg)
+
+    indent = TRACE_INDENT * depth
+    console.print(Text(f"{indent}{message}", style=style), highlight=False)
+
+    if env_flag("STEP"):
+        questionary.press_any_key_to_continue(
+            f"{indent}Press any key to continue..."
+        ).unsafe_ask()
+
+
+def print_heading(title: str) -> None:
+    """Print a full-width horizontal rule with a centered title.
+
+    Args:
+        title: Heading text, printed literally.
+    """
+    console.rule(f"[bold cyan]{escape(title)}")
+
+
+def print_answer(part_num: int, answer: object) -> None:
+    """Print a puzzle answer in a small highlighted panel.
+
+    Args:
+        part_num: Puzzle part number shown in the panel title.
+        answer: The answer to display. It is converted with ``str``.
+    """
+    console.print(
+        Panel(
+            f"[bold green]{escape(str(answer))}",
+            title=f"Part {part_num}",
+            expand=False,
+            border_style="green",
+        )
+    )

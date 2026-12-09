@@ -1,12 +1,12 @@
 """Load Advent of Code puzzle data from files or inline strings.
 
 Paths are relative to the current working directory, so run each
-solution from its own dat directory.
+solution from its own day directory.
 
 File layout:
     input.txt: Your personal puzzle input.
     examples.txt: Example data shared by both parts.
-    example_part<N>.txt: Optional example data for part ``N``. When
+    examples_part<N>.txt: Optional example data for part ``N``. When
         this file exists, it is used for that part instead of
         ``examples.txt``.
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 from textwrap import dedent
 from typing import Final
 
-from .parsing import to_blocks, to_grid, to_lines
+from .parsing import to_blocks, to_grid
 
 INPUT_FILE: Final[Path] = Path("input.txt")
 EXAMPLE_FILE: Final[Path] = Path("examples.txt")
@@ -43,7 +43,7 @@ def from_string(data: str) -> str:
     """Normalize an inline test string, such as a triple-quoted literal.
 
     Removes common leading indentation and any leading or trailing blank
-    lines so the result matches what a file read would produce.
+    lines, so the result matches what reading a file would produce.
 
     Args:
         data: Raw multi-line string, typically written inline in a test.
@@ -63,7 +63,11 @@ def example_path(part: int | None = None, *, path: Path = EXAMPLE_FILE) -> Path:
     Args:
         part: Puzzle part number, or ``None`` for the shared example
             file.
-        path: 1
+        path: The shared example file. The part-specific name is derived
+            from it by adding ``_part<N>`` before the extension.
+
+    Returns:
+        The path of the example file to read.
 
     Raises:
         ValueError: If ``part`` is less than 1.
@@ -71,13 +75,14 @@ def example_path(part: int | None = None, *, path: Path = EXAMPLE_FILE) -> Path:
     if part is None:
         return path
     if part < 1:
-        msg = f"Part number must be a positive, got {part!r}."
+        msg = f"Part number must be a positive integer, got {part!r}."
         raise ValueError(msg)
     part_path = path.with_name(f"{path.stem}_part{part}{path.suffix}")
     return part_path if part_path.is_file() else path
 
 
-# --- Puzzle input ---
+# --- Puzzle input
+# ----------------------------------------------------------
 
 
 def read_input(path: Path = INPUT_FILE) -> str:
@@ -93,7 +98,7 @@ def read_input(path: Path = INPUT_FILE) -> str:
 
 
 def read_input_lines(path: Path = INPUT_FILE) -> list[str]:
-    """Read the puzzle as a list of lines.
+    """Read the puzzle input as a list of lines.
 
     Args:
         path: Path to the input file.
@@ -101,7 +106,7 @@ def read_input_lines(path: Path = INPUT_FILE) -> list[str]:
     Returns:
         The input split into lines.
     """
-    return to_lines(read_input(path))
+    return read_input(path).splitlines()
 
 
 def read_input_blocks(path: Path = INPUT_FILE) -> list[str]:
@@ -128,7 +133,8 @@ def read_input_grid(path: Path = INPUT_FILE) -> list[list[str]]:
     return to_grid(read_input(path))
 
 
-# --- Example data ---
+# --- Example data
+# ----------------------------------------------------------
 
 
 def read_example(part: int | None = None, *, path: Path = EXAMPLE_FILE) -> str:
@@ -156,7 +162,7 @@ def read_example_lines(
     Returns:
         The example data split into lines.
     """
-    return to_lines(read_example(part, path=path))
+    return read_example(part, path=path).splitlines()
 
 
 def read_example_blocks(
