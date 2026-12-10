@@ -57,7 +57,17 @@ from .grid import (
     iter_cells,
     neighbors,
 )
-from .output import console, env_flag, print_answer, print_heading, trace
+from .output import (
+    console,
+    env_flag,
+    print_answer,
+    print_heading,
+    setup_tracebacks,
+    trace,
+)
+
+setup_tracebacks()
+
 from .parsing import (
     extract_ints,
     to_blocks,
@@ -111,6 +121,7 @@ __all__ = [
     "read_input_grid",
     "read_input_lines",
     "read_text",
+    "setup_tracebacks",
     "test_example_blocks",
     "to_blocks",
     "to_digit_grid",

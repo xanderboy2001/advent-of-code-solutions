@@ -27,15 +27,14 @@ from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
 from rich.text import Text
+from rich.traceback import install as install_rich_traceback
 
 console: Final[Console] = Console()
 
 TRACE_INDENT: Final[str] = "  "
 DEFAULT_TRACE_STYLE: Final[str] = "green"
 
-_FALSY_VALUES: Final[frozenset[str]] = frozenset(
-    {"", "0", "false", "no", "off"}
-)
+_FALSY_VALUES: Final[frozenset[str]] = frozenset({"", "0", "false", "no", "off"})
 
 
 def env_flag(name: str) -> bool:
@@ -51,9 +50,16 @@ def env_flag(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() not in _FALSY_VALUES
 
 
-def trace(
-    message: str, depth: int = 0, *, style: str = DEFAULT_TRACE_STYLE
-) -> None:
+def setup_tracebacks(*, show_locals: bool | None = None) -> None:
+    """Install Rich's syntax-highlighted traceback handler on ``console``."""
+    if show_locals is None:
+        show_locals = env_flag("TRACEBACK_LOCALS")
+    install_rich_traceback(
+        console=console, show_locals=show_locals, suppress=(questionary,)
+    )
+
+
+def trace(message: str, depth: int = 0, *, style: str = DEFAULT_TRACE_STYLE) -> None:
     """Print a debug message when the ``TRACE`` environment variable is
     set.
 
