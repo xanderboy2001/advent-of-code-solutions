@@ -26,6 +26,7 @@ import questionary
 from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
+from rich.table import Table
 from rich.text import Text
 from rich.traceback import install as install_rich_traceback
 
@@ -115,3 +116,19 @@ def print_answer(part_num: int, answer: object) -> None:
             border_style="green",
         )
     )
+
+
+def print_grid[T](grid: list[list[T]]) -> None:
+    if not grid or not grid[0]:
+        return
+
+    rich_grid = Table.grid(expand=True)
+    num_cols = max(len(row) for row in grid)
+
+    for _ in range(num_cols):
+        rich_grid.add_column()
+
+    for row in grid:
+        rich_grid.add_row(*(str(cell) for cell in row))
+
+    console.print(rich_grid)
