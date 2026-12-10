@@ -7,8 +7,6 @@ normal runs.
 
 Environment variables:
     TRACE: When truthy, ``trace`` prints its messages.
-    STEP: When truthy (and ``TRACE`` is enabled), pause after every
-        trace message until a key is pressed.
 
 A variable is truthy when it is set to anything other than an empty
 string, ``0``, ``false``, ``no``, or ``off`` (case-insensitive).
@@ -16,7 +14,7 @@ string, ``0``, ``false``, ``no``, or ``off`` (case-insensitive).
 Example:
     Run a solution with step-by-step tracing::
 
-        TRACE=1 STEP=1 uv run python day07.py
+        TRACE=1 uv run python day07.py
 """
 
 import os
@@ -60,18 +58,25 @@ def setup_tracebacks(*, show_locals: bool | None = None) -> None:
     )
 
 
-def trace(message: str, depth: int = 0, *, style: str = DEFAULT_TRACE_STYLE) -> None:
+def trace(
+    message: str,
+    depth: int = 0,
+    *,
+    style: str = DEFAULT_TRACE_STYLE,
+    pause: bool = False,
+) -> None:
     """Print a debug message when the ``TRACE`` environment variable is
     set.
 
     The message is printed literally, so square brackets in it are never
-    treated as rich markup. When ``STEP`` is also set, execution pauses
+    treated as rich markup. When ``pause`` is also set, execution pauses
     after the message until a key is pressed.
 
     Args:
         message: Text to print.
         depth: Indentation level, useful for showing recursion depth.
         style: A rich style string, such as ``"bold red"`` or ``"dim"``.
+        pause: If true, pause after displaying message.
 
     Raises:
         ValueError: If ``depth`` is negative.
@@ -86,7 +91,7 @@ def trace(message: str, depth: int = 0, *, style: str = DEFAULT_TRACE_STYLE) -> 
     indent = TRACE_INDENT * depth
     console.print(Text(f"{indent}{message}", style=style), highlight=False)
 
-    if env_flag("STEP"):
+    if pause:
         questionary.press_any_key_to_continue(
             f"{indent}Press any key to continue..."
         ).unsafe_ask()
@@ -122,11 +127,11 @@ def print_grid[T](grid: list[list[T]]) -> None:
     if not grid or not grid[0]:
         return
 
-    rich_grid = Table.grid(expand=True)
+    rich_grid = Table.grid(padding=0)
     num_cols = max(len(row) for row in grid)
 
     for _ in range(num_cols):
-        rich_grid.add_column()
+        rich_grid.add_column(no_wrap=True)
 
     for row in grid:
         rich_grid.add_row(*(str(cell) for cell in row))
