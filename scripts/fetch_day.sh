@@ -16,8 +16,15 @@ if [[ ! "${YEAR}" =~ ^[0-9]{4}$ ]]; then
 fi
 
 # Validate and format day (1..25 -> 01..25)
-if [[ ! "${DAY_RAW}" =~ ^[0-9]+$ ]] || [[ "${DAY_RAW}" -lt 1 ]] || [[ "${DAY_RAW}" -gt 25 ]]; then
+if [[ ! "${DAY_RAW}" =~ ^[0-9]+$ ]]; then
   echo "Error: day must be an integer between 1 and 25" >&2
+  exit 1
+fi
+
+DAY_NUM=$((10#${DAY_RAW}))
+
+if [[ "${DAY_RAW}" -lt 1 ]] || [[ "${DAY_RAW}" -gt 25 ]]; then
+  ehco "Error: day must be an integer between 1 and 25" >&2
   exit 1
 fi
 
@@ -27,7 +34,6 @@ if [[ ! -d "${ROOT_DIR}/.git" ]]; then
   exit 1
 fi
 
-DAY_NUM=$((10#${DAY_RAW}))
 DAY_PAD=$(printf "%02d" "${DAY_NUM}")
 DAY_DIR="${ROOT_DIR}/${YEAR}/day${DAY_PAD}"
 INPUT_FILE="${DAY_DIR}/input.txt"
