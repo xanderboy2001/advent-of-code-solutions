@@ -21,6 +21,10 @@ type Point = tuple[int, int]
 type Grid[T] = Sequence[Sequence[T]]
 """A read-only, rectangular 2D grid."""
 
+type PointDict = dict[Point, str]
+
+type Edge = tuple[Point, Point]
+
 ORTHOGONAL: Final[tuple[Point, ...]] = ((-1, 0), (0, 1), (1, 0), (0, -1))
 """Offsets for up, right, down, and left."""
 
@@ -123,3 +127,10 @@ def find[T](grid: Grid[T], value: T) -> Point:
             return point
     msg = f"{value!r} not found in grid."
     raise ValueError(msg)
+
+
+def _build_solved_grid(grid: Grid, deduced: PointDict) -> Grid:
+    return [
+        [deduced.get((r, c), cell) for c, cell in enumerate(row)]
+        for r, row in enumerate(grid)
+    ]

@@ -1,5 +1,6 @@
 from shared import (
     ORTHOGONAL,
+    Grid,
     Point,
     add,
     check_example_blocks,
@@ -11,6 +12,7 @@ from shared import (
     to_grid,
     trace,
 )
+from shared.grid import Edge, PointDict
 
 PRINT_COSTS: dict[str, int] = {"|": 2, "-": 3, "F": 5, "7": 7, "L": 11, "J": 13}
 
@@ -37,9 +39,6 @@ OPPOSITE_DIR: dict[Point, Point] = {
     (0, 1): (0, -1),
 }
 
-type Board = list[list[str]]
-type PointDict = dict[Point, str]
-type Edge = tuple[Point, Point]
 
 EXPECTED_1: list[int] = [290521, 50104, 1853455]
 EXPECTED_2: list[int] = [662985, 50104, 2663193]
@@ -48,11 +47,11 @@ EXPECTED_2: list[int] = [662985, 50104, 2663193]
 # --- Part 1 ---
 
 
-def _current_tile(grid: Board, deduced: PointDict, pt: Point) -> str:
+def _current_tile(grid: Grid, deduced: PointDict, pt: Point) -> str:
     return deduced.get(pt, grid[pt[0]][pt[1]])
 
 
-def _deduce_tile(grid: Board, deduced: PointDict, pt: Point) -> str | None:
+def _deduce_tile(grid: Grid, deduced: PointDict, pt: Point) -> str | None:
     required: set[Point] = set()
     forbidden: set[Point] = set()
 
@@ -103,7 +102,7 @@ def _deduce_grid(grid) -> PointDict:
             return deduced
 
 
-def _calculate_cost(grid: Board, deduced: PointDict) -> int:
+def _calculate_cost(grid: Grid, deduced: PointDict) -> int:
     total = 0
     for (row, col), _ in iter_cells(grid):
         tile = _current_tile(grid, deduced, (row, col))
@@ -126,7 +125,7 @@ def _edge(a: Point, b: Point) -> Edge:
 
 
 class LoopState:
-    def __init__(self, grid: Board) -> None:
+    def __init__(self, grid: Grid) -> None:
         self.grid = grid
         self.cells: list[Point] = [pt for pt, tile in iter_cells(grid) if tile != "#"]
         # edges touching each cell (only to other non-# cells)
@@ -261,7 +260,7 @@ class LoopState:
         return shapes
 
 
-def _solve_loop(grid: Board) -> PointDict | None:
+def _solve_loop(grid: Grid) -> PointDict | None:
     state = LoopState(grid)
     try:
         state.apply_known_tiles()
@@ -292,14 +291,7 @@ def _solve_loop(grid: Board) -> PointDict | None:
     return None
 
 
-def _build_solved_grid(grid: Board, deduced: PointDict) -> Board:
-    return [
-        [deduced.get((r, c), cell) for c, cell in enumerate(row)]
-        for r, row in enumerate(grid)
-    ]
-
-
-def part1(grid: Board) -> int:
+def part1(grid: Grid) -> int:
     if not grid or not grid[0]:
         return 0
     trace(f"Grid size: {len(grid)}x{len(grid[0])}")
@@ -307,7 +299,7 @@ def part1(grid: Board) -> int:
     return _calculate_cost(grid, deduced)
 
 
-def part2(grid: Board) -> int:
+def part2(grid: Grid) -> int:
     if not grid or not grid[0]:
         return 0
     trace(f"Grid size: {len(grid)}x{len(grid[0])}")
