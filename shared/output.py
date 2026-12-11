@@ -28,6 +28,8 @@ from rich.table import Table
 from rich.text import Text
 from rich.traceback import install as install_rich_traceback
 
+from .grid import Grid
+
 console: Final[Console] = Console()
 
 TRACE_INDENT: Final[str] = "  "
@@ -123,7 +125,7 @@ def print_answer(part_num: int, answer: object) -> None:
     )
 
 
-def print_grid[T](grid: list[list[T]]) -> None:
+def print_grid[T](grid: Grid[T]) -> None:
     if not grid or not grid[0]:
         return
 
