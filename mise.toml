@@ -1,0 +1,6 @@
+[tools]
+python = "3.15"
+uv = "latest"
+
+[settings]
+idiomatic_version_file_enable_tools = ["python"]
