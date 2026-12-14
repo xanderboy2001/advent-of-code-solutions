@@ -1,4 +1,11 @@
-from shared.helpers import print_answer, print_heading, read_input, test_example_blocks
+from __future__ import annotations
+
+from shared.helpers import (
+    print_answer,
+    print_heading,
+    read_input,
+    test_example_blocks,
+)
 
 EXPECTED_PART1: list[int] = [5, 4, 1, 1]
 EXPECTED_PART2: list[int] = [16]

@@ -21,6 +21,7 @@ Example:
         check_example_blocks(1, part1, [5, 4, 1, 1])
         check_cases(2, part2, [("abc\n", 3), ("abcdef\n", 6)])
 """
+from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from pathlib import Path

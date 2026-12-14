@@ -27,6 +27,7 @@ Example:
             check_example_file(1, part1, 143, parser=str.splitlines)
             print_answer(1, part1(read_input_lines()))
 """
+from __future__ import annotations
 
 from .data import (
     EXAMPLE_FILE,

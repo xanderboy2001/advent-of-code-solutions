@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from shared.helpers import read_input_as_list
 
 

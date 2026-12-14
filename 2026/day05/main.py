@@ -1,7 +1,14 @@
+from __future__ import annotations
+
 import itertools
 from collections import deque
 
-from shared.helpers import print_answer, print_heading, read_input, test_example_blocks
+from shared.helpers import (
+    print_answer,
+    print_heading,
+    read_input,
+    test_example_blocks,
+)
 
 EXPECTED_PART1 = [4268]
 EXPECTED_PART2 = [35332647]

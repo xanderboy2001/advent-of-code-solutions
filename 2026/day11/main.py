@@ -23,6 +23,8 @@
 # 7: [optional] conditional operator ('<' or '>')
 # 8: [optional] value2 ("acc" or int)
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import override
 
@@ -108,11 +110,10 @@ def _handle_conditional(conditional: Conditional, acc: int) -> bool:
     if conditional.operator == LESS_THAN:
         trace(f"{value1 < value2}: {value1} < {value2}")
         return value1 < value2
-    elif conditional.operator == GREATER_THAN:
+    if conditional.operator == GREATER_THAN:
         trace(f"{value1 > value2}: {value1} > {value2}")
         return value1 > value2
-    else:
-        raise ValueError(f"Invalid operator: {conditional.operator}")
+    raise ValueError(f"Invalid operator: {conditional.operator}")
 
 
 def _print_instruction(instruction: str, acc: int = 0) -> None:

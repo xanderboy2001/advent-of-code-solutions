@@ -9,6 +9,7 @@ Example:
     >>> extract_ints("move 3 from -1 to 12")
     [3, -1, 12]
 """
+from __future__ import annotations
 
 import re
 from typing import Final

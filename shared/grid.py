@@ -11,6 +11,7 @@ Example:
     >>> sorted(neighbors(grid, (0, 0)))
     [(0, 1), (1, 0)]
 """
+from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 from typing import Final

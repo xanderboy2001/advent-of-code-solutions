@@ -16,6 +16,7 @@ Example:
 
         TRACE=1 uv run python day07.py
 """
+from __future__ import annotations
 
 import os
 from typing import Final

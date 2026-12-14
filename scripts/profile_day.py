@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Profile <year>/day<DD>/main.py for a given Advent of ode year and day."""
+from __future__ import annotations
 
 import argparse
 import cProfile
@@ -71,7 +72,7 @@ def main() -> None:
         os.chdir(day_dir)
         with ExitStack() as stack:
             if args.no_print:
-                devnull = stack.enter_context(open(os.devnull, "w", encoding="utf-8"))
+                devnull = stack.enter_context(Path(os.devnull).open("w", encoding="utf-8"))
                 sys.stdout = devnull
                 sys.stderr = devnull
             try:

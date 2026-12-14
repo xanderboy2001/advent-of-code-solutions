@@ -1,6 +1,13 @@
+from __future__ import annotations
+
 from math import isqrt
 
-from shared import check_example_file, print_answer, print_heading, read_input_lines
+from shared import (
+    check_example_file,
+    print_answer,
+    print_heading,
+    read_input_lines,
+)
 
 EXPECTED_1 = "dceacbed"
 
