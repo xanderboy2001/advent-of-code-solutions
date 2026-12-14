@@ -7,6 +7,7 @@ import os
 import pstats
 import runpy
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 
 
@@ -25,7 +26,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--sort",
         default="tottime",
-        choices=["totime", "cumtime", "calls", "ncalls"],
+        choices=["tottime", "cumtime", "calls", "ncalls"],
         help="Sort key for pstats output (default: totime)",
     )
     parser.add_argument(
@@ -63,22 +64,23 @@ def main() -> None:
         sys.path.insert(0, str(root_dir))
 
     profiler = cProfile.Profile()
-    devnull_ctx = open(os.devnull, "w", encoding="utf-8") if args.no_print else None
+    saved_stdout = sys.stdout
+    saved_stderr = sys.stderr
 
     try:
         os.chdir(day_dir)
-        if devnull_ctx is not None:
-            saved_stdout, saved_stderr = sys.stdout, sys.stderr
-            sys.stdout = devnull_ctx
-            sys.stderr = devnull_ctx
-        try:
-            profiler.enable()
-            runpy.run_path(str(script_path), run_name="__main__")
-            profiler.disable()
-        finally:
-            if devnull_ctx is not None:
-                sys.stdout, sys.stderr = saved_stdout, saved_stderr
-                devnull_ctx.close()
+        with ExitStack() as stack:
+            if args.no_print:
+                devnull = stack.enter_context(open(os.devnull, "w", encoding="utf-8"))
+                sys.stdout = devnull
+                sys.stderr = devnull
+            try:
+                profiler.enable()
+                runpy.run_path(str(script_path), run_name="__main__")
+            finally:
+                profiler.disable()
+                sys.stdout = saved_stdout
+                sys.stderr = saved_stderr
     finally:
         os.chdir(prev_cwd)
         sys.path[:] = prev_sys_path

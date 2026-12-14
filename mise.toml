@@ -2,7 +2,82 @@
 python = "3.15"
 uv = "latest"
 lazygit = "latest"
+ruff = "latest"
 "npm:repomix" = "latest"
+
+[vars]
+aoc_year = "2026"
+
+[env]
+PYTHONPATH = "{{config_root}}"
+TRACE = "0"
 
 [settings]
 idiomatic_version_file_enable_tools = ["python"]
+
+[hooks]
+enter = "uv sync --quiet"
+
+[[watch_files]]
+patterns = ["pyproject.toml", "uv.lock"]
+run = "uv sync --quiet"
+
+[tasks.lint]
+description = "Lint and check formatting with ruff"
+run = """
+ruff check .
+ruff --format check .
+"""
+
+[tasks.test]
+description = "Run pytest suite"
+run = "uv run pytest"
+
+[tasks.check]
+description = "Run lint and tests"
+depends = ["lint", "test"]
+
+[tasks.run]
+description = "Run a puzzle solution (defaults to today's year and day)"
+shell = "bash -c"
+run = "./scripts/run_day.sh \"$@\""
+
+[tasks.fetch]
+description = "Fetch puzzle input for <year> <day>"
+shell = "bash -c"
+run = "./scripts/fetch_day.sh \"$@\" \"{{config_root}}\""
+
+[tasks.profile]
+description = "Profile a day's main.py with cProfile"
+run = "uv run python scripts/profile_day.py"
+
+[tasks.trace]
+description = "Run a day with TRACE=1 enabled"
+env = { TRACE = "1" }
+shell = "bash -c"
+run = "./scripts/run_day.sh \"$@\""
+
+[tasks.watch-day]
+description = "Watch a day folder and shared helpers and re-run on changes"
+shell = "bash -c"
+run = """
+day_pad=$(printf "%02d" "$2")
+mise watch --glob "2026/day${day_pad}/**" --glob "shared/**" -- ./scripts/run_day.sh "$1" "$day_pad"
+"""
+
+[tasks.new]
+description = "Fetch input and scaffold main.py for the next unstarted day (or <year> <day>)"
+shell = "bash -c"
+run = """
+./scripts/fetch_day.sh "$@" "{{config_root}}"
+if [[ "$#" -ge 2 ]]; then
+  ./scripts/scaffold_day.sh "$1" "$2" "{{config_root}}"
+else
+  year="${1:-$(date +%Y)}"
+  latest_dir=$(find "{{config_root}}/${year}" -maxdepth 1 -type d -name 'day[0-9][0-9]' | sort | tail -n 1)
+  if [[ -n "${latest_dir}" ]]; then
+    day_num=$((10#${latest_dir##*day}))
+    ./scripts/scaffold_day.sh "${year}" "${day_num}" "{{config_root}}"
+  fi
+fi
+"""
